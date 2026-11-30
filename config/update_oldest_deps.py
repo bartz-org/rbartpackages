@@ -203,7 +203,9 @@ def replace_requirement_line(
 ) -> tuple[str, bool]:
     """Replace a quoted requirement literal in pyproject.toml text.
 
-    Matches either single- or double-quoted form of the exact old string.
+    Matches either single- or double-quoted form of the exact old string, and
+    replaces every occurrence, as the same requirement may appear in several
+    groups.
     """
     if old_req_str == new_req_str:
         return text, False
@@ -212,9 +214,8 @@ def replace_requirement_line(
         old_lit = f'{quote}{old_req_str}{quote}'
         new_lit = f'{quote}{new_req_str}{quote}'
         if old_lit in text:
-            text = text.replace(old_lit, new_lit, 1)
+            text = text.replace(old_lit, new_lit)
             replaced = True
-            break
     return text, replaced
 
 
