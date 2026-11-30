@@ -241,6 +241,12 @@ update-python-deps:
 	$(UV_RUN) python config/update_cooldown.py --today=$(TODAY) --cooldown-days=$(COOLDOWN_DAYS)
 	uv lock --upgrade
 
+# R packages that `update-other-deps` keeps at their locked version, as the
+# comma-separated quoted arguments of an R `c()`; leave empty to update all.
+# BART3: from bnptools commit 305da3f4 on, init.c registers an undefined
+# `csbart`, so the package fails to load; remove it once upstream fixes that.
+RENV_UPDATE_EXCLUDE = "BART3"
+
 .PHONY: update-other-deps
 update-other-deps:
 	# Update R packages to their latest versions and rewrite renv.lock; snapshot
@@ -248,7 +254,7 @@ update-other-deps:
 	# installer reports build failures without raising an R error, so re-check:
 	# update(check = TRUE) returns TRUE only when nothing is left to update,
 	# and status() that the library and lockfile agree.
-	$(WITH_GITHUB_PAT) Rscript -e 'renv::update(prompt = FALSE); renv::snapshot(prompt = FALSE); stopifnot(isTRUE(renv::update(check = TRUE)), renv::status()$$synchronized)'
+	$(WITH_GITHUB_PAT) Rscript -e 'exclude <- c($(RENV_UPDATE_EXCLUDE)); renv::update(prompt = FALSE, exclude = exclude); renv::snapshot(prompt = FALSE); stopifnot(isTRUE(renv::update(check = TRUE, exclude = exclude)), renv::status()$$synchronized)'
 	# --freeze pins revs to commit SHAs (tags are mutable)
 	$(UV_RUN) pre-commit autoupdate --freeze
 	# Update GitHub Actions, skipping releases newer than the cooldown. pre-commit
