@@ -31,9 +31,6 @@ SOFTWARE.
 # Changelog
 
 
-## 0.3.2 TBD (2026-11-29)
-
-
 ## 0.3.1 Beltsville Agricultural Research Tacchinis (2026-11-02)
 
 - small typing changes
